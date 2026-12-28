@@ -26,19 +26,19 @@ function LibraryIconCellItem({ column, row }: LibraryIconCellPosition) {
         target="_blank"
         rel="noreferrer"
         aria-labelledby={tooltipId}
-        className="flex h-full w-full items-center justify-center border border-foreground/15 bg-foreground/10 text-foreground transition-colors hover:bg-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="flex h-full w-full items-center justify-center border border-[var(--clr-border-card)] bg-[var(--clr-bg-badge)] text-[var(--clr-main)] transition-colors hover:bg-[var(--clr-bg-card-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--clr-hover)]"
       >
         <Repo className="size-5" />
       </a>
       <span
         id={tooltipId}
         role="tooltip"
-        className="pointer-events-none absolute right-0 bottom-full z-30 mb-2 w-max -skew-y-12 rounded-md border border-foreground/10 bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+        className="pointer-events-none absolute right-0 bottom-full z-30 mb-2 w-max -skew-y-12 rounded-md bg-[var(--clr-main)] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--background)] opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
       >
         This is my icon library
         <span
           aria-hidden="true"
-          className="absolute right-4 -bottom-1 size-2 rotate-45 border-r border-b border-foreground/10 bg-background"
+          className="absolute right-4 -bottom-1 size-2 rotate-45 bg-[var(--clr-main)]"
         />
       </span>
     </div>

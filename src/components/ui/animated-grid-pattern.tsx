@@ -263,7 +263,7 @@ export function AnimatedGridPattern({
       ref={containerRef}
       aria-hidden="true"
       className={cn(
-        "absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30",
+        "absolute inset-0 h-full w-full fill-[var(--clr-border-subtle)] stroke-[var(--clr-border-subtle)] text-[var(--clr-main)]",
         interactive ? "pointer-events-auto" : "pointer-events-none",
         className,
       )}
