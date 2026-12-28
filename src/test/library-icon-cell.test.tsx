@@ -64,25 +64,25 @@ const EXPECTED_ICONS = [
   {
     icon: "create",
     href: "https://github.com/raulmoracode/raulmoracode-create",
-    tooltip: "This is my own CLI app for creating frontend templates",
+    tooltip: "My CLI for creating frontend templates",
     placement: "top",
   },
   {
     icon: "icon",
     href: "https://github.com/raulmoracode/raulmoracode-icons",
-    tooltip: "This is my icon library",
+    tooltip: "My React icon library",
     placement: "top",
   },
   {
     icon: "light",
     href: "https://github.com/raulmoracode/raulmoracode-skills",
-    tooltip: "This is my OpenCode v2 skill catalogue",
+    tooltip: "My OpenCode v2 skills catalogue",
     placement: "bottom",
   },
   {
     icon: "plugin",
     href: "https://github.com/raulmoracode/raulmoracode-plugins",
-    tooltip: "This is my OpenCode v2 plugins",
+    tooltip: "My OpenCode v2 plugins",
     placement: "bottom",
   },
 ] as const;
