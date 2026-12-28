@@ -167,6 +167,24 @@ test("shows a share button with the Share icon below the title", async ({
   expect(buttonColors.background).toBe(tooltipColors.background);
   expect(buttonColors.color).toBe(tooltipColors.color);
 
+  const iconCentering = await button.evaluate((element) => {
+    const svg = element.querySelector("svg");
+    const matrix = svg?.getScreenCTM();
+    if (!svg || !matrix) return null;
+    const rect = element.getBoundingClientRect();
+    return {
+      dx:
+        matrix.a * 12 + matrix.c * 14 + matrix.e - (rect.left + rect.right) / 2,
+      dy:
+        matrix.b * 12 + matrix.d * 14 + matrix.f - (rect.top + rect.bottom) / 2,
+    };
+  });
+  expect(iconCentering).not.toBeNull();
+  if (iconCentering) {
+    expect(Math.abs(iconCentering.dx)).toBeLessThan(0.5);
+    expect(Math.abs(iconCentering.dy)).toBeLessThan(0.5);
+  }
+
   const [titleTransform, buttonTransform] = await Promise.all([
     title.evaluate((element) => getComputedStyle(element).transform),
     button.evaluate((element) => getComputedStyle(element).transform),
@@ -174,8 +192,7 @@ test("shows a share button with the Share icon below the title", async ({
   expect(titleTransform).not.toBe("none");
   expect(buttonTransform).toBe(titleTransform);
 
-  const buttonBox = await button.boundingBox();
-  const lastLetter = await page.evaluate(() => {
+  const placement = await page.evaluate(() => {
     const heading = document.querySelector('[data-testid="workspace-title"]');
     const workspaceLine = heading?.querySelectorAll("span")[1];
     const textNode = workspaceLine?.firstChild;
@@ -183,18 +200,35 @@ test("shows a share button with the Share icon below the title", async ({
     const range = document.createRange();
     range.setStart(textNode, textNode.textContent.length - 1);
     range.setEnd(textNode, textNode.textContent.length);
-    const rect = range.getBoundingClientRect();
+    const eRect = range.getBoundingClientRect();
+    const shareButton = document.querySelector(
+      'button[aria-label="Share this page"]',
+    );
+    if (!shareButton) return null;
+    const buttonRect = shareButton.getBoundingClientRect();
+    const centerX = (buttonRect.left + buttonRect.right) / 2;
+    const centerY = (buttonRect.top + buttonRect.bottom) / 2;
+    const skew = Math.tan((12 * Math.PI) / 180);
+    const column = (centerX - 19.5) / 40;
+    const row =
+      (centerY - 19.5 + 0.3 * innerHeight - skew * (centerX - innerWidth / 2)) /
+      40;
     return {
-      centerX: rect.left + rect.width / 2,
-      bottom: rect.bottom,
+      centerX,
+      eRight: eRect.right,
+      column,
+      row,
     };
   });
-  expect(buttonBox).not.toBeNull();
-  expect(lastLetter).not.toBeNull();
-  if (buttonBox && lastLetter) {
-    const buttonCenterX = buttonBox.x + buttonBox.width / 2;
-    expect(Math.abs(buttonCenterX - lastLetter.centerX)).toBeLessThanOrEqual(3);
-    expect(buttonBox.y).toBeGreaterThanOrEqual(lastLetter.bottom);
+  expect(placement).not.toBeNull();
+  if (placement) {
+    expect(placement.centerX).toBeGreaterThan(placement.eRight);
+    expect(
+      Math.abs(placement.column - Math.round(placement.column)),
+    ).toBeLessThan(0.05);
+    expect(Math.abs(placement.row - Math.round(placement.row))).toBeLessThan(
+      0.05,
+    );
   }
 });
 

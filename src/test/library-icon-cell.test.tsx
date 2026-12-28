@@ -2,7 +2,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LibraryIconCell } from "@/components/library-icon-cell";
 import {
+  getGridCellPagePosition,
   getLibraryIconCells,
+  getShareCell,
+  getWorkspaceTitleFontSize,
   LIBRARY_ICON_CELL_SIZE,
   type LibraryIconCellPosition,
 } from "@/lib/library-icon-cell";
@@ -90,6 +93,26 @@ const CELLS: Array<LibraryIconCellPosition> = [
   { column: 2, row: 12 },
   { column: 20, row: 12 },
 ];
+
+describe("getShareCell", () => {
+  it("places the share button on the next grid cell right of the final e", () => {
+    const width = 1280;
+    const height = 720;
+    const cell = getShareCell(width, height);
+    const position = getGridCellPagePosition(cell, width, height);
+    const fontSize = getWorkspaceTitleFontSize(width, height);
+    const eRight = width / 2 + fontSize * (2.06 + 0.26);
+
+    expect(cell).toEqual({ column: 23, row: 16 });
+    expect(position.x - 19.5).toBeGreaterThanOrEqual(eRight);
+    expect(position.x).toBeCloseTo(cell.column * LIBRARY_ICON_CELL_SIZE + 19.5);
+  });
+
+  it("returns the same share cell for the same viewport", () => {
+    expect(getShareCell(1024, 768)).toEqual(getShareCell(1024, 768));
+    expect(getShareCell(390, 844)).toEqual(getShareCell(390, 844));
+  });
+});
 
 describe("LibraryIconCell", () => {
   afterEach(() => {

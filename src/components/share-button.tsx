@@ -42,9 +42,9 @@ export function ShareButton() {
         onClick={handleShare}
         aria-label="Share this page"
         title="Share this page"
-        className="flex size-10 skew-y-12 cursor-pointer items-center justify-center rounded-lg border border-[var(--clr-main)] bg-[var(--clr-main)] text-[var(--background)] shadow-md transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--clr-hover)]"
+        className="flex size-[39px] skew-y-12 cursor-pointer items-center justify-center rounded-lg border border-[var(--clr-main)] bg-[var(--clr-main)] text-[var(--background)] shadow-md transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--clr-hover)]"
       >
-        <Share className="size-5" data-icon="share" />
+        <Share className="size-5 -translate-y-[1.67px]" data-icon="share" />
       </button>
       <span
         role="status"
