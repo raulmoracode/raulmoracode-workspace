@@ -118,6 +118,30 @@ describe("AnimatedGridPattern", () => {
     });
   });
 
+  it("clusters animated squares around the focus cell", async () => {
+    const { container } = render(
+      <AnimatedGridPattern
+        focusCell={{ column: 5, row: 5, radius: 1 }}
+        numSquares={20}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelectorAll("svg svg rect").length).toBe(20);
+    });
+
+    const allowed = [161, 201, 241];
+    const rects = [...container.querySelectorAll("svg svg rect")];
+
+    for (const rect of rects) {
+      const x = Number(rect.getAttribute("x"));
+      const y = Number(rect.getAttribute("y"));
+      expect(allowed).toContain(x);
+      expect(allowed).toContain(y);
+      expect([x, y]).not.toEqual([201, 201]);
+    }
+  });
+
   it("skips animated squares when reduced motion is preferred", async () => {
     mockReducedMotion(true);
     const { container } = render(<AnimatedGridPattern numSquares={3} />);

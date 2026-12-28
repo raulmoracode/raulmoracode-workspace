@@ -1,13 +1,13 @@
 import { Repo } from "@raulmoracode/icons";
 import { useId } from "react";
+import { useLibraryIconCellPosition } from "@/hooks/use-library-icon-cell-position";
+import { LIBRARY_ICON_CELL_SIZE } from "@/lib/library-icon-cell";
 
-const CELL_SIZE = 40;
-const CELL_COLUMN = 24;
-const CELL_ROW = 6;
 const ICON_LIBRARY_URL = "https://github.com/raulmoracode/raulmoracode-icons";
 
 export function LibraryIconCell() {
   const tooltipId = useId();
+  const { column, row } = useLibraryIconCellPosition();
 
   return (
     <div
@@ -17,10 +17,10 @@ export function LibraryIconCell() {
       <div
         className="group pointer-events-auto absolute"
         style={{
-          left: CELL_COLUMN * CELL_SIZE,
-          top: CELL_ROW * CELL_SIZE,
-          width: CELL_SIZE - 1,
-          height: CELL_SIZE - 1,
+          left: column * LIBRARY_ICON_CELL_SIZE,
+          top: row * LIBRARY_ICON_CELL_SIZE,
+          width: LIBRARY_ICON_CELL_SIZE - 1,
+          height: LIBRARY_ICON_CELL_SIZE - 1,
         }}
       >
         <a
@@ -35,12 +35,12 @@ export function LibraryIconCell() {
         <span
           id={tooltipId}
           role="tooltip"
-          className="pointer-events-none absolute top-full right-0 z-30 mt-2 w-max -skew-y-12 rounded-md border border-foreground/10 bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+          className="pointer-events-none absolute right-0 bottom-full z-30 mb-2 w-max -skew-y-12 rounded-md border border-foreground/10 bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-foreground opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
         >
           This is my icon library
           <span
             aria-hidden="true"
-            className="absolute -top-1 right-4 size-2 rotate-45 border-t border-l border-foreground/10 bg-background"
+            className="absolute right-4 -bottom-1 size-2 rotate-45 border-r border-b border-foreground/10 bg-background"
           />
         </span>
       </div>

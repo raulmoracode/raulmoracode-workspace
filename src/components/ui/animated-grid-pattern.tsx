@@ -34,6 +34,13 @@ export interface AnimatedGridPatternProps
   repeatDelay?: number;
   /** Highlight grid cells traversed by the pointer. */
   interactive?: boolean;
+  /** Restrict random squares to a neighborhood around this grid cell. */
+  focusCell?: {
+    column: number;
+    row: number;
+    /** Maximum cell offset from the focus cell on each axis. */
+    radius?: number;
+  };
 }
 
 type Square = {
@@ -64,6 +71,7 @@ export function AnimatedGridPattern({
   duration = 4,
   repeatDelay = 0.5,
   interactive = false,
+  focusCell,
   onPointerMove,
   onPointerLeave,
   ...props
@@ -74,13 +82,59 @@ export function AnimatedGridPattern({
   const [squares, setSquares] = useState<Array<Square>>([]);
   const [hoveredCells, setHoveredCells] = useState<Array<HoveredCell>>([]);
   const [now, setNow] = useState(() => Date.now());
+  const focusColumn = focusCell?.column;
+  const focusRow = focusCell?.row;
+  const focusRadius = focusCell?.radius ?? 4;
 
   const getPos = useCallback((): [number, number] => {
+    if (focusColumn !== undefined && focusRow !== undefined) {
+      const maxColumn = Math.max(0, Math.ceil(dimensions.width / width) - 1);
+      const maxRow = Math.max(0, Math.ceil(dimensions.height / height) - 1);
+      const minColumn = Math.min(
+        Math.max(0, focusColumn - focusRadius),
+        maxColumn,
+      );
+      const lastColumn = Math.min(
+        maxColumn,
+        Math.max(0, focusColumn + focusRadius),
+      );
+      const minRow = Math.min(Math.max(0, focusRow - focusRadius), maxRow);
+      const lastRow = Math.min(maxRow, Math.max(0, focusRow + focusRadius));
+      const columnCount = lastColumn - minColumn + 1;
+      const rowCount = lastRow - minRow + 1;
+      const focusColumnOffset = focusColumn - minColumn;
+      const focusRowOffset = focusRow - minRow;
+      const focusInside =
+        focusColumnOffset >= 0 &&
+        focusColumnOffset < columnCount &&
+        focusRowOffset >= 0 &&
+        focusRowOffset < rowCount;
+      const candidateCount = columnCount * rowCount - (focusInside ? 1 : 0);
+      if (candidateCount <= 0) return [focusColumn, focusRow];
+
+      let index = Math.floor(Math.random() * candidateCount);
+      const focusIndex = focusRowOffset * columnCount + focusColumnOffset;
+      if (focusInside && index >= focusIndex) index += 1;
+
+      return [
+        minColumn + (index % columnCount),
+        minRow + Math.floor(index / columnCount),
+      ];
+    }
+
     return [
       Math.floor((Math.random() * dimensions.width) / width),
       Math.floor((Math.random() * dimensions.height) / height),
     ];
-  }, [dimensions.height, dimensions.width, height, width]);
+  }, [
+    dimensions.height,
+    dimensions.width,
+    focusColumn,
+    focusRadius,
+    focusRow,
+    height,
+    width,
+  ]);
 
   const generateSquares = useCallback(
     (count: number) => {
