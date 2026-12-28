@@ -158,19 +158,27 @@ test("shows a share button with the Share icon below the title", async ({
   expect(titleTransform).not.toBe("none");
   expect(buttonTransform).toBe(titleTransform);
 
-  const [titleBox, buttonBox] = await Promise.all([
-    title.boundingBox(),
-    button.boundingBox(),
-  ]);
-  expect(titleBox).not.toBeNull();
+  const buttonBox = await button.boundingBox();
+  const lastLetter = await page.evaluate(() => {
+    const heading = document.querySelector('[data-testid="workspace-title"]');
+    const workspaceLine = heading?.querySelectorAll("span")[1];
+    const textNode = workspaceLine?.firstChild;
+    if (!workspaceLine || !textNode?.textContent) return null;
+    const range = document.createRange();
+    range.setStart(textNode, textNode.textContent.length - 1);
+    range.setEnd(textNode, textNode.textContent.length);
+    const rect = range.getBoundingClientRect();
+    return {
+      centerX: rect.left + rect.width / 2,
+      bottom: rect.bottom,
+    };
+  });
   expect(buttonBox).not.toBeNull();
-  if (titleBox && buttonBox) {
+  expect(lastLetter).not.toBeNull();
+  if (buttonBox && lastLetter) {
     const buttonCenterX = buttonBox.x + buttonBox.width / 2;
-    expect(buttonCenterX).toBeGreaterThan(1280 / 2);
-    expect(
-      Math.abs(buttonCenterX - (1280 / 2 + 1280 * 0.32)),
-    ).toBeLessThanOrEqual(1);
-    expect(buttonBox.y).toBeGreaterThan(titleBox.y + titleBox.height / 2);
+    expect(Math.abs(buttonCenterX - lastLetter.centerX)).toBeLessThanOrEqual(3);
+    expect(buttonBox.y).toBeGreaterThanOrEqual(lastLetter.bottom);
   }
 });
 
