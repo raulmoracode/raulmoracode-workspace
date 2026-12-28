@@ -36,7 +36,7 @@ export function ShareButton() {
   };
 
   return (
-    <div className="pointer-events-auto relative flex translate-x-32 flex-col items-center">
+    <div className="pointer-events-auto relative flex translate-x-32 flex-col items-center lg:translate-x-[32vw]">
       <button
         type="button"
         onClick={handleShare}
