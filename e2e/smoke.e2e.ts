@@ -4,6 +4,7 @@ test("home page renders the animated grid pattern across the viewport", async ({
   page,
 }) => {
   await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   const pattern = page.getByTestId("animated-grid-pattern");
   await expect(pattern).toBeVisible();
 
