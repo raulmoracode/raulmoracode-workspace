@@ -148,6 +148,8 @@ test("shows a share button with the Share icon below the title", async ({
   const button = page.getByRole("button", { name: "Share this page" });
   await expect(button).toBeVisible();
   await expect(button.locator('[data-icon="share"]')).toBeVisible();
+  await expect(button).toContainText("share");
+  await expect(button).not.toHaveCSS("border-radius", "0px");
 
   const [titleTransform, buttonTransform] = await Promise.all([
     title.evaluate((element) => getComputedStyle(element).transform),

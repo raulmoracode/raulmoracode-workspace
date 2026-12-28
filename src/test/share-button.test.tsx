@@ -38,6 +38,7 @@ describe("ShareButton", () => {
     const button = screen.getByRole("button", { name: "Share this page" });
     expect(button.getAttribute("type")).toBe("button");
     expect(button.querySelector('[data-icon="share"]')).not.toBeNull();
+    expect(button.textContent).toBe("share");
   });
 
   it("uses the Web Share API when available", async () => {
