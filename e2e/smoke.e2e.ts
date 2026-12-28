@@ -151,6 +151,22 @@ test("shows a share button with the Share icon below the title", async ({
   await expect(button).toHaveText("");
   await expect(button).not.toHaveCSS("border-radius", "0px");
 
+  const [buttonColors, tooltipColors] = await Promise.all([
+    button.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      return { background: styles.backgroundColor, color: styles.color };
+    }),
+    page
+      .getByRole("tooltip")
+      .first()
+      .evaluate((element) => {
+        const styles = getComputedStyle(element);
+        return { background: styles.backgroundColor, color: styles.color };
+      }),
+  ]);
+  expect(buttonColors.background).toBe(tooltipColors.background);
+  expect(buttonColors.color).toBe(tooltipColors.color);
+
   const [titleTransform, buttonTransform] = await Promise.all([
     title.evaluate((element) => getComputedStyle(element).transform),
     button.evaluate((element) => getComputedStyle(element).transform),
