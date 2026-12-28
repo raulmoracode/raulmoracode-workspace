@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@raulmoracode/icons':
-        specifier: ^2.0.0
-        version: 2.0.0(react@19.3.1)
+        specifier: ^2.1.0
+        version: 2.1.0(react@19.3.1)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -990,8 +990,8 @@ packages:
       react-dom:
         optional: true
 
-  '@raulmoracode/icons@2.0.0':
-    resolution: {integrity: sha512-SgH1zWi7Vzjryam2VEp2rdkIheqZCyDN4BI0jAgZUaHy2UdUefL/f0Scsv0jdnLVfAq0S6tghERMVPZkOvw0yA==}
+  '@raulmoracode/icons@2.1.0':
+    resolution: {integrity: sha512-QmmFvVLvsLoj2a+cG7w9kk4tClmYp1yzyuQsTS4z3H/zAEdg4XNodZ9T3vPNjwOsJITAGV1ZkT3ixCeQtikACw==}
     engines: {node: '>=24'}
     peerDependencies:
       react: ^19.0.0
@@ -3001,7 +3001,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@raulmoracode/icons@2.0.0(react@19.3.1)':
+  '@raulmoracode/icons@2.1.0(react@19.3.1)':
     dependencies:
       react: 19.3.1
 
