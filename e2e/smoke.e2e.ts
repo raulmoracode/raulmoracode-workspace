@@ -52,6 +52,15 @@ test("home page renders the animated grid pattern across the viewport", async ({
     }
   }
   expect(cellCenters.size).toBe(4);
+  await expect(
+    page.locator('[data-testid="library-icon-cell"] [data-icon]'),
+  ).toHaveCount(4);
+  const iconNames = await page
+    .locator('[data-testid="library-icon-cell"] [data-icon]')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-icon")),
+    );
+  expect(iconNames).toEqual(["create", "icon", "light", "plugin"]);
 
   const iconLayer = page.getByTestId("library-icon-layer");
   const layerBox = await iconLayer.boundingBox();

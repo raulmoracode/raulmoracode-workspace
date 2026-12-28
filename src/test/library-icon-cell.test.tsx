@@ -65,5 +65,12 @@ describe("LibraryIconCell", () => {
     for (const tooltip of tooltips) {
       expect(tooltip.textContent).toBe("This is my icon library");
     }
+
+    const iconNames = screen
+      .getAllByTestId("library-icon-cell")
+      .map((cell) =>
+        cell.querySelector("[data-icon]")?.getAttribute("data-icon"),
+      );
+    expect(iconNames).toEqual(["create", "icon", "light", "plugin"]);
   });
 });
