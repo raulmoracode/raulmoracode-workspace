@@ -138,6 +138,31 @@ test("home page renders the animated grid pattern across the viewport", async ({
   await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();
 });
 
+test("shows a share button with the Share icon below the title", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+
+  const title = page.getByTestId("workspace-title");
+  const button = page.getByRole("button", { name: "Share this page" });
+  await expect(button).toBeVisible();
+  await expect(button.locator('[data-icon="share"]')).toBeVisible();
+
+  const [titleBox, buttonBox] = await Promise.all([
+    title.boundingBox(),
+    button.boundingBox(),
+  ]);
+  expect(titleBox).not.toBeNull();
+  expect(buttonBox).not.toBeNull();
+  if (titleBox && buttonBox) {
+    expect(
+      Math.abs(buttonBox.x + buttonBox.width / 2 - 1280 / 2),
+    ).toBeLessThanOrEqual(1);
+    expect(buttonBox.y).toBeGreaterThan(titleBox.y + titleBox.height / 2);
+  }
+});
+
 test("keeps the title and tooltips inside a small viewport", async ({
   page,
 }) => {
