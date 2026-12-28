@@ -148,7 +148,7 @@ test("shows a share button with the Share icon below the title", async ({
   const button = page.getByRole("button", { name: "Share this page" });
   await expect(button).toBeVisible();
   await expect(button.locator('[data-icon="share"]')).toBeVisible();
-  await expect(button).toContainText("share");
+  await expect(button).toHaveText("");
   await expect(button).not.toHaveCSS("border-radius", "0px");
 
   const [titleTransform, buttonTransform] = await Promise.all([
@@ -165,9 +165,9 @@ test("shows a share button with the Share icon below the title", async ({
   expect(titleBox).not.toBeNull();
   expect(buttonBox).not.toBeNull();
   if (titleBox && buttonBox) {
-    expect(
-      Math.abs(buttonBox.x + buttonBox.width / 2 - 1280 / 2),
-    ).toBeLessThanOrEqual(1);
+    const buttonCenterX = buttonBox.x + buttonBox.width / 2;
+    expect(buttonCenterX).toBeGreaterThan(1280 / 2);
+    expect(Math.abs(buttonCenterX - (1280 / 2 + 8))).toBeLessThanOrEqual(1);
     expect(buttonBox.y).toBeGreaterThan(titleBox.y + titleBox.height / 2);
   }
 });
