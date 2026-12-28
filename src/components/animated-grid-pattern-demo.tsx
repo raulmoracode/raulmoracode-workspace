@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function AnimatedGridPatternDemo() {
   return (
-    <div className="bg-background relative flex h-[500px] w-full items-center justify-center overflow-hidden rounded-lg border p-20">
+    <div className="bg-background relative h-screen w-full overflow-hidden">
       <AnimatedGridPattern
         data-testid="animated-grid-pattern"
         numSquares={30}

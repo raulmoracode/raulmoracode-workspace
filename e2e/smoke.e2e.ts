@@ -1,6 +1,21 @@
 import { expect, test } from "@playwright/test";
 
-test("home page renders the animated grid pattern", async ({ page }) => {
+test("home page renders the animated grid pattern across the viewport", async ({
+  page,
+}) => {
   await page.goto("/");
-  await expect(page.getByTestId("animated-grid-pattern")).toBeVisible();
+  const pattern = page.getByTestId("animated-grid-pattern");
+  await expect(pattern).toBeVisible();
+
+  const viewport = page.viewportSize();
+  const box = await pattern.boundingBox();
+  expect(viewport).not.toBeNull();
+  expect(box).not.toBeNull();
+
+  if (viewport && box) {
+    expect(box.x).toBeLessThanOrEqual(0);
+    expect(box.y).toBeLessThanOrEqual(0);
+    expect(box.x + box.width).toBeGreaterThanOrEqual(viewport.width);
+    expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height);
+  }
 });
