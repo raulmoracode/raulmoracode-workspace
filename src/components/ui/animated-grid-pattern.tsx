@@ -34,6 +34,13 @@ export interface AnimatedGridPatternProps
   repeatDelay?: number;
   /** Highlight grid cells traversed by the pointer. */
   interactive?: boolean;
+  /** Restrict random squares to neighborhoods around these grid cells. */
+  focusCells?: Array<{
+    column: number;
+    row: number;
+  }>;
+  /** Maximum cell offset from a focus cell. */
+  focusRadius?: number;
 }
 
 type Square = {
@@ -64,6 +71,8 @@ export function AnimatedGridPattern({
   duration = 4,
   repeatDelay = 0.5,
   interactive = false,
+  focusCells,
+  focusRadius = 4,
   onPointerMove,
   onPointerLeave,
   ...props
@@ -76,11 +85,56 @@ export function AnimatedGridPattern({
   const [now, setNow] = useState(() => Date.now());
 
   const getPos = useCallback((): [number, number] => {
+    if (focusCells && focusCells.length > 0) {
+      const maxColumn = Math.max(0, Math.ceil(dimensions.width / width) - 1);
+      const maxRow = Math.max(0, Math.ceil(dimensions.height / height) - 1);
+
+      for (let attempt = 0; attempt < 12; attempt += 1) {
+        const focus = focusCells[Math.floor(Math.random() * focusCells.length)];
+        if (!focus) continue;
+        const angle = Math.random() * Math.PI * 2;
+        const distance = focusRadius * Math.sqrt(Math.random());
+        const column = Math.min(
+          Math.max(Math.round(focus.column + Math.cos(angle) * distance), 0),
+          maxColumn,
+        );
+        const row = Math.min(
+          Math.max(Math.round(focus.row + Math.sin(angle) * distance), 0),
+          maxRow,
+        );
+        const landsOnIcon = focusCells.some(
+          (cell) => cell.column === column && cell.row === row,
+        );
+        if (!landsOnIcon) return [column, row];
+      }
+
+      const first = focusCells[0];
+      if (first) {
+        const fallbackColumn =
+          first.column < maxColumn
+            ? first.column + 1
+            : Math.max(0, first.column - 1);
+        const fallbackRow =
+          first.row < maxRow ? first.row + 1 : Math.max(0, first.row - 1);
+        return [
+          Math.min(fallbackColumn, maxColumn),
+          Math.min(fallbackRow, maxRow),
+        ];
+      }
+    }
+
     return [
       Math.floor((Math.random() * dimensions.width) / width),
       Math.floor((Math.random() * dimensions.height) / height),
     ];
-  }, [dimensions.height, dimensions.width, height, width]);
+  }, [
+    dimensions.height,
+    dimensions.width,
+    focusCells,
+    focusRadius,
+    height,
+    width,
+  ]);
 
   const generateSquares = useCallback(
     (count: number) => {
@@ -209,7 +263,7 @@ export function AnimatedGridPattern({
       ref={containerRef}
       aria-hidden="true"
       className={cn(
-        "absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30",
+        "absolute inset-0 h-full w-full fill-[var(--clr-border-subtle)] stroke-[var(--clr-border-subtle)] text-[var(--clr-main)]",
         interactive ? "pointer-events-auto" : "pointer-events-none",
         className,
       )}
