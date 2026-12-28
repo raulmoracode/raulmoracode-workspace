@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import {
   type ComponentPropsWithoutRef,
+  type PointerEvent,
   useCallback,
   useEffect,
   useId,
@@ -31,6 +32,8 @@ export interface AnimatedGridPatternProps
   duration?: number;
   /** Repeat delay of the animation. */
   repeatDelay?: number;
+  /** Highlight grid cells traversed by the pointer. */
+  interactive?: boolean;
 }
 
 type Square = {
@@ -38,6 +41,16 @@ type Square = {
   pos: [number, number];
   iteration: number;
 };
+
+type HoveredCell = {
+  column: number;
+  row: number;
+  expiresAt: number;
+};
+
+const HOVER_OPACITY = 0.35;
+const HOVER_FADE_MS = 700;
+const HOVER_TICK_MS = 50;
 
 export function AnimatedGridPattern({
   width = 40,
@@ -50,12 +63,17 @@ export function AnimatedGridPattern({
   maxOpacity = 0.5,
   duration = 4,
   repeatDelay = 0.5,
+  interactive = false,
+  onPointerMove,
+  onPointerLeave,
   ...props
 }: AnimatedGridPatternProps) {
   const id = useId();
   const containerRef = useRef<SVGSVGElement | null>(null);
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [squares, setSquares] = useState<Array<Square>>([]);
+  const [hoveredCells, setHoveredCells] = useState<Array<HoveredCell>>([]);
+  const [now, setNow] = useState(() => Date.now());
 
   const getPos = useCallback((): [number, number] => {
     return [
@@ -91,6 +109,58 @@ export function AnimatedGridPattern({
     },
     [getPos],
   );
+
+  const handlePointerMove = (event: PointerEvent<SVGSVGElement>) => {
+    onPointerMove?.(event);
+    if (!interactive) return;
+
+    const matrix = containerRef.current?.getScreenCTM();
+    if (!matrix) return;
+
+    const { a, b, c, d, e, f } = matrix;
+    const determinant = a * d - b * c;
+    if (determinant === 0) return;
+
+    const offsetX = event.clientX - e;
+    const offsetY = event.clientY - f;
+    const localX = (d * offsetX - c * offsetY) / determinant;
+    const localY = (-b * offsetX + a * offsetY) / determinant;
+    const column = Math.floor((localX - x) / width);
+    const row = Math.floor((localY - y) / height);
+    const currentTime = Date.now();
+    const expiresAt = currentTime + HOVER_FADE_MS;
+
+    setNow(currentTime);
+    setHoveredCells((currentCells) => {
+      const existingIndex = currentCells.findIndex(
+        (cell) => cell.column === column && cell.row === row,
+      );
+      if (existingIndex === -1) {
+        return [...currentCells, { column, row, expiresAt }];
+      }
+      const nextCells = currentCells.slice();
+      nextCells[existingIndex] = { column, row, expiresAt };
+      return nextCells;
+    });
+  };
+
+  const handlePointerLeave = (event: PointerEvent<SVGSVGElement>) => {
+    onPointerLeave?.(event);
+  };
+
+  useEffect(() => {
+    if (hoveredCells.length === 0) return;
+
+    const intervalId = window.setInterval(() => {
+      const currentTime = Date.now();
+      setNow(currentTime);
+      setHoveredCells((cells) =>
+        cells.filter((cell) => cell.expiresAt > currentTime),
+      );
+    }, HOVER_TICK_MS);
+
+    return () => window.clearInterval(intervalId);
+  }, [hoveredCells.length]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -139,10 +209,13 @@ export function AnimatedGridPattern({
       ref={containerRef}
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30",
+        "absolute inset-0 h-full w-full fill-gray-400/30 stroke-gray-400/30",
+        interactive ? "pointer-events-auto" : "pointer-events-none",
         className,
       )}
       {...props}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
     >
       <defs>
         <pattern
@@ -162,6 +235,24 @@ export function AnimatedGridPattern({
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
       <svg x={x} y={y} aria-hidden="true" className="overflow-visible">
+        {hoveredCells.map(({ column, row, expiresAt }) => {
+          const remaining = Math.min(
+            HOVER_FADE_MS,
+            Math.max(0, expiresAt - now),
+          );
+          return (
+            <rect
+              key={`hover-${column}-${row}`}
+              x={column * width + 1}
+              y={row * height + 1}
+              width={width - 1}
+              height={height - 1}
+              fill="currentColor"
+              opacity={HOVER_OPACITY * (remaining / HOVER_FADE_MS)}
+              strokeWidth="0"
+            />
+          );
+        })}
         {squares.map(({ pos: [squareX, squareY], id, iteration }, index) => (
           <motion.rect
             initial={{ opacity: 0 }}

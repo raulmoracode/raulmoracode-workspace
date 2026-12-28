@@ -9,6 +9,7 @@ export function AnimatedGridPatternDemo() {
         maxOpacity={0.1}
         duration={3}
         repeatDelay={1}
+        interactive
         className="inset-x-0 inset-y-[-30%] h-[200%] skew-y-12"
       />
     </div>

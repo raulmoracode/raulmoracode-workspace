@@ -18,4 +18,7 @@ test("home page renders the animated grid pattern across the viewport", async ({
     expect(box.x + box.width).toBeGreaterThanOrEqual(viewport.width);
     expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height);
   }
+
+  await page.mouse.move(400, 300);
+  await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();
 });

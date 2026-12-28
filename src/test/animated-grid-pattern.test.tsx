@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 
@@ -90,6 +97,7 @@ describe("AnimatedGridPattern", () => {
   });
 
   afterEach(() => {
+    cleanup();
     vi.unstubAllGlobals();
   });
 
@@ -135,6 +143,67 @@ describe("AnimatedGridPattern", () => {
       motion.setMatches(false);
     });
     expect(container.querySelectorAll("svg svg rect").length).toBe(3);
+  });
+
+  it("highlights cells traversed by the pointer", () => {
+    mockReducedMotion(true);
+    const { container } = render(
+      <AnimatedGridPattern interactive data-testid="grid" />,
+    );
+    const svg = screen.getByTestId("grid");
+    Object.defineProperty(svg, "getScreenCTM", {
+      configurable: true,
+      value: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
+    });
+
+    fireEvent.pointerMove(svg, { clientX: 45, clientY: 45 });
+    const highlighted = container.querySelectorAll("svg svg rect");
+    expect(highlighted.length).toBe(1);
+    expect(highlighted[0].getAttribute("x")).toBe("41");
+    expect(Number(highlighted[0].getAttribute("opacity"))).toBeCloseTo(0.35);
+
+    fireEvent.pointerMove(svg, { clientX: 45, clientY: 45 });
+    expect(container.querySelectorAll("svg svg rect").length).toBe(1);
+
+    fireEvent.pointerMove(svg, { clientX: 85, clientY: 45 });
+    expect(container.querySelectorAll("svg svg rect").length).toBe(2);
+
+    fireEvent.pointerLeave(svg);
+    expect(container.querySelectorAll("svg svg rect").length).toBe(2);
+  });
+
+  it("fades traversed cells out over time", () => {
+    vi.useFakeTimers();
+    try {
+      mockReducedMotion(true);
+      const { container } = render(
+        <AnimatedGridPattern interactive data-testid="grid" />,
+      );
+      const svg = screen.getByTestId("grid");
+      Object.defineProperty(svg, "getScreenCTM", {
+        configurable: true,
+        value: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
+      });
+
+      fireEvent.pointerMove(svg, { clientX: 45, clientY: 45 });
+      const rect = () => container.querySelector("svg svg rect");
+      const initialOpacity = Number(rect()?.getAttribute("opacity"));
+      expect(initialOpacity).toBeCloseTo(0.35);
+
+      act(() => {
+        vi.advanceTimersByTime(350);
+      });
+      const midOpacity = Number(rect()?.getAttribute("opacity"));
+      expect(midOpacity).toBeGreaterThan(0);
+      expect(midOpacity).toBeLessThan(initialOpacity);
+
+      act(() => {
+        vi.advanceTimersByTime(400);
+      });
+      expect(rect()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("cleans up the ResizeObserver and media listener on unmount", () => {
