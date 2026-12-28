@@ -71,10 +71,10 @@ test("home page renders the animated grid pattern across the viewport", async ({
     .getByRole("tooltip")
     .evaluateAll((elements) => elements.map((element) => element.textContent));
   expect(tooltipTexts).toEqual([
-    "This is my own CLI app for creating frontend templates",
-    "This is my icon library",
-    "This is my OpenCode v2 skill catalogue",
-    "This is my OpenCode v2 plugins",
+    "My CLI for creating frontend templates",
+    "My React icon library",
+    "My OpenCode v2 skills catalogue",
+    "My OpenCode v2 plugins",
   ]);
 
   const cellCenters = new Set<string>();
@@ -131,7 +131,7 @@ test("home page renders the animated grid pattern across the viewport", async ({
     }
   }
   await expect(tooltips.first()).toHaveText(
-    "This is my own CLI app for creating frontend templates",
+    "My CLI for creating frontend templates",
   );
 
   await page.mouse.move(400, 300);
