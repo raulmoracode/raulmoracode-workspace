@@ -118,10 +118,11 @@ describe("AnimatedGridPattern", () => {
     });
   });
 
-  it("spreads animated squares within the focus cell radius", async () => {
+  it("spreads animated squares within the focus cells radius", async () => {
     const { container } = render(
       <AnimatedGridPattern
-        focusCell={{ column: 5, row: 5, radius: 1 }}
+        focusCells={[{ column: 5, row: 5 }]}
+        focusRadius={1}
         numSquares={20}
       />,
     );
@@ -139,6 +140,38 @@ describe("AnimatedGridPattern", () => {
       expect(allowed).toContain(x);
       expect(allowed).toContain(y);
       expect([x, y]).not.toEqual([201, 201]);
+    }
+  });
+
+  it("spreads animated squares around any of the focus cells", async () => {
+    const { container } = render(
+      <AnimatedGridPattern
+        focusCells={[
+          { column: 1, row: 1 },
+          { column: 6, row: 6 },
+        ]}
+        focusRadius={1}
+        numSquares={20}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(container.querySelectorAll("svg svg rect").length).toBe(20);
+    });
+
+    const rects = [...container.querySelectorAll("svg svg rect")];
+    for (const rect of rects) {
+      const column = (Number(rect.getAttribute("x")) - 1) / 40;
+      const row = (Number(rect.getAttribute("y")) - 1) / 40;
+      const nearFirst =
+        Math.abs(column - 1) <= 1 &&
+        Math.abs(row - 1) <= 1 &&
+        !(column === 1 && row === 1);
+      const nearSecond =
+        Math.abs(column - 6) <= 1 &&
+        Math.abs(row - 6) <= 1 &&
+        !(column === 6 && row === 6);
+      expect(nearFirst || nearSecond).toBe(true);
     }
   });
 

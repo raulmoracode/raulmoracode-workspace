@@ -31,15 +31,18 @@ test("home page renders the animated grid pattern across the viewport", async ({
   expect(patternTransform).not.toBe("none");
   expect(titleTransform).toBe(patternTransform);
 
-  const libraryLink = page.getByRole("link", {
+  const libraryLinks = page.getByRole("link", {
     name: "This is my icon library",
   });
-  await expect(libraryLink).toBeVisible();
-  await expect(libraryLink).toHaveAttribute(
-    "href",
-    "https://github.com/raulmoracode/raulmoracode-icons",
-  );
-  await expect(libraryLink).toHaveAttribute("target", "_blank");
+  await expect(libraryLinks).toHaveCount(4);
+  for (const link of await libraryLinks.all()) {
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://github.com/raulmoracode/raulmoracode-icons",
+    );
+    await expect(link).toHaveAttribute("target", "_blank");
+  }
 
   const iconLayer = page.getByTestId("library-icon-layer");
   const layerBox = await iconLayer.boundingBox();
@@ -51,9 +54,10 @@ test("home page renders the animated grid pattern across the viewport", async ({
   }
   expect(layerBox).not.toBeNull();
 
-  const tooltip = page.getByRole("tooltip");
+  const firstCell = page.getByTestId("library-icon-cell").first();
+  const tooltip = firstCell.getByRole("tooltip");
   await expect(tooltip).toHaveCSS("opacity", "0");
-  await libraryLink.hover();
+  await firstCell.getByRole("link").hover();
   await expect(tooltip).toHaveCSS("opacity", "1");
   await expect(tooltip).toHaveText("This is my icon library");
 

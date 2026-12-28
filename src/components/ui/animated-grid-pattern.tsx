@@ -34,13 +34,13 @@ export interface AnimatedGridPatternProps
   repeatDelay?: number;
   /** Highlight grid cells traversed by the pointer. */
   interactive?: boolean;
-  /** Restrict random squares to a neighborhood around this grid cell. */
-  focusCell?: {
+  /** Restrict random squares to neighborhoods around these grid cells. */
+  focusCells?: Array<{
     column: number;
     row: number;
-    /** Maximum cell offset from the focus cell on each axis. */
-    radius?: number;
-  };
+  }>;
+  /** Maximum cell offset from a focus cell. */
+  focusRadius?: number;
 }
 
 type Square = {
@@ -71,7 +71,8 @@ export function AnimatedGridPattern({
   duration = 4,
   repeatDelay = 0.5,
   interactive = false,
-  focusCell,
+  focusCells,
+  focusRadius = 4,
   onPointerMove,
   onPointerLeave,
   ...props
@@ -82,39 +83,44 @@ export function AnimatedGridPattern({
   const [squares, setSquares] = useState<Array<Square>>([]);
   const [hoveredCells, setHoveredCells] = useState<Array<HoveredCell>>([]);
   const [now, setNow] = useState(() => Date.now());
-  const focusColumn = focusCell?.column;
-  const focusRow = focusCell?.row;
-  const focusRadius = focusCell?.radius ?? 4;
 
   const getPos = useCallback((): [number, number] => {
-    if (focusColumn !== undefined && focusRow !== undefined) {
+    if (focusCells && focusCells.length > 0) {
       const maxColumn = Math.max(0, Math.ceil(dimensions.width / width) - 1);
       const maxRow = Math.max(0, Math.ceil(dimensions.height / height) - 1);
 
-      for (let attempt = 0; attempt < 8; attempt += 1) {
+      for (let attempt = 0; attempt < 12; attempt += 1) {
+        const focus = focusCells[Math.floor(Math.random() * focusCells.length)];
+        if (!focus) continue;
         const angle = Math.random() * Math.PI * 2;
         const distance = focusRadius * Math.sqrt(Math.random());
         const column = Math.min(
-          Math.max(Math.round(focusColumn + Math.cos(angle) * distance), 0),
+          Math.max(Math.round(focus.column + Math.cos(angle) * distance), 0),
           maxColumn,
         );
         const row = Math.min(
-          Math.max(Math.round(focusRow + Math.sin(angle) * distance), 0),
+          Math.max(Math.round(focus.row + Math.sin(angle) * distance), 0),
           maxRow,
         );
-        if (column !== focusColumn || row !== focusRow) return [column, row];
+        const landsOnIcon = focusCells.some(
+          (cell) => cell.column === column && cell.row === row,
+        );
+        if (!landsOnIcon) return [column, row];
       }
 
-      const fallbackColumn =
-        focusColumn < maxColumn
-          ? focusColumn + 1
-          : Math.max(0, focusColumn - 1);
-      const fallbackRow =
-        focusRow < maxRow ? focusRow + 1 : Math.max(0, focusRow - 1);
-      return [
-        Math.min(fallbackColumn, maxColumn),
-        Math.min(fallbackRow, maxRow),
-      ];
+      const first = focusCells[0];
+      if (first) {
+        const fallbackColumn =
+          first.column < maxColumn
+            ? first.column + 1
+            : Math.max(0, first.column - 1);
+        const fallbackRow =
+          first.row < maxRow ? first.row + 1 : Math.max(0, first.row - 1);
+        return [
+          Math.min(fallbackColumn, maxColumn),
+          Math.min(fallbackRow, maxRow),
+        ];
+      }
     }
 
     return [
@@ -124,9 +130,8 @@ export function AnimatedGridPattern({
   }, [
     dimensions.height,
     dimensions.width,
-    focusColumn,
+    focusCells,
     focusRadius,
-    focusRow,
     height,
     width,
   ]);

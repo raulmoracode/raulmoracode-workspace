@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { getLibraryIconCellPosition } from "@/lib/library-icon-cell";
+import { getLibraryIconCells } from "@/lib/library-icon-cell";
 
-export function useLibraryIconCellPosition() {
+export function useLibraryIconCells() {
   const [viewport, setViewport] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -16,5 +16,5 @@ export function useLibraryIconCellPosition() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  return getLibraryIconCellPosition(viewport.width, viewport.height);
+  return getLibraryIconCells(viewport.width, viewport.height);
 }
