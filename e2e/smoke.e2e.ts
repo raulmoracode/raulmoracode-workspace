@@ -24,6 +24,13 @@ test("home page renders the animated grid pattern across the viewport", async ({
   await expect(title).toContainText("raulmoracode");
   await expect(title).toContainText("workspace");
 
+  const [patternTransform, titleTransform] = await Promise.all([
+    pattern.evaluate((element) => getComputedStyle(element).transform),
+    title.evaluate((element) => getComputedStyle(element).transform),
+  ]);
+  expect(patternTransform).not.toBe("none");
+  expect(titleTransform).toBe(patternTransform);
+
   await page.mouse.move(400, 300);
   await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();
 });
