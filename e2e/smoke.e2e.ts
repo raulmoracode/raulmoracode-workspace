@@ -31,6 +31,32 @@ test("home page renders the animated grid pattern across the viewport", async ({
   expect(patternTransform).not.toBe("none");
   expect(titleTransform).toBe(patternTransform);
 
+  const libraryLink = page.getByRole("link", {
+    name: "This is my icon library",
+  });
+  await expect(libraryLink).toBeVisible();
+  await expect(libraryLink).toHaveAttribute(
+    "href",
+    "https://github.com/raulmoracode/raulmoracode-icons",
+  );
+  await expect(libraryLink).toHaveAttribute("target", "_blank");
+
+  const iconLayer = page.getByTestId("library-icon-layer");
+  const layerBox = await iconLayer.boundingBox();
+  if (box && layerBox) {
+    expect(Math.abs(layerBox.x - box.x)).toBeLessThan(1);
+    expect(Math.abs(layerBox.y - box.y)).toBeLessThan(1);
+    expect(Math.abs(layerBox.width - box.width)).toBeLessThan(1);
+    expect(Math.abs(layerBox.height - box.height)).toBeLessThan(1);
+  }
+  expect(layerBox).not.toBeNull();
+
+  const tooltip = page.getByRole("tooltip");
+  await expect(tooltip).toHaveCSS("opacity", "0");
+  await libraryLink.hover();
+  await expect(tooltip).toHaveCSS("opacity", "1");
+  await expect(tooltip).toHaveText("This is my icon library");
+
   await page.mouse.move(400, 300);
   await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();
 });
