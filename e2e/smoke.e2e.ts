@@ -19,6 +19,11 @@ test("home page renders the animated grid pattern across the viewport", async ({
     expect(box.y + box.height).toBeGreaterThanOrEqual(viewport.height);
   }
 
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toBeVisible();
+  await expect(title).toContainText("raulmoracode");
+  await expect(title).toContainText("workspace");
+
   await page.mouse.move(400, 300);
   await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();
 });

@@ -1,0 +1,8 @@
+export function WorkspaceTitle() {
+  return (
+    <h1 className="pointer-events-none text-center text-6xl font-semibold tracking-tight text-foreground sm:text-8xl">
+      <span className="block">raulmoracode</span>
+      <span className="block">workspace</span>
+    </h1>
+  );
+}
