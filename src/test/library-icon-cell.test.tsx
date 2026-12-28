@@ -3,26 +3,51 @@ import { describe, expect, it } from "vitest";
 import { LibraryIconCell } from "@/components/library-icon-cell";
 import { getLibraryIconCells } from "@/lib/library-icon-cell";
 
+function seededRandom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
 describe("getLibraryIconCells", () => {
-  it("places four icon cells around the title corners", () => {
-    expect(getLibraryIconCells(1280, 720)).toEqual([
-      { column: 7, row: 11 },
-      { column: 24, row: 10 },
-      { column: 7, row: 18 },
-      { column: 24, row: 17 },
-    ]);
-    expect(getLibraryIconCells(1024, 768)).toEqual([
-      { column: 4, row: 12 },
-      { column: 21, row: 11 },
-      { column: 4, row: 19 },
-      { column: 21, row: 18 },
-    ]);
+  it("picks four distinct cells around the title for different viewports", () => {
+    const viewports = [
+      [1280, 720],
+      [1024, 768],
+      [390, 844],
+    ] as const;
+
+    for (const [width, height] of viewports) {
+      const cells = getLibraryIconCells(width, height, seededRandom(42));
+      expect(cells).toHaveLength(4);
+      expect(
+        new Set(cells.map((cell) => `${cell.column}-${cell.row}`)).size,
+      ).toBe(4);
+    }
+  });
+
+  it("varies the cells with the random source", () => {
+    const first = getLibraryIconCells(1280, 720, seededRandom(1));
+    const second = getLibraryIconCells(1280, 720, seededRandom(2));
+
+    expect(first).not.toEqual(second);
   });
 });
 
 describe("LibraryIconCell", () => {
   it("links four repo icon cells to the icon library with tooltips", () => {
-    render(<LibraryIconCell />);
+    render(
+      <LibraryIconCell
+        cells={[
+          { column: 7, row: 11 },
+          { column: 24, row: 10 },
+          { column: 7, row: 18 },
+          { column: 24, row: 17 },
+        ]}
+      />,
+    );
 
     const links = screen.getAllByRole("link", {
       name: "This is my icon library",

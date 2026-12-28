@@ -1,6 +1,5 @@
 import { Repo } from "@raulmoracode/icons";
 import { useId } from "react";
-import { useLibraryIconCells } from "@/hooks/use-library-icon-cells";
 import {
   LIBRARY_ICON_CELL_SIZE,
   type LibraryIconCellPosition,
@@ -46,9 +45,11 @@ function LibraryIconCellItem({ column, row }: LibraryIconCellPosition) {
   );
 }
 
-export function LibraryIconCell() {
-  const cells = useLibraryIconCells();
+type LibraryIconCellProps = {
+  cells: Array<LibraryIconCellPosition>;
+};
 
+export function LibraryIconCell({ cells }: LibraryIconCellProps) {
   return (
     <div
       data-testid="library-icon-layer"

@@ -35,6 +35,7 @@ test("home page renders the animated grid pattern across the viewport", async ({
     name: "This is my icon library",
   });
   await expect(libraryLinks).toHaveCount(4);
+  const cellCenters = new Set<string>();
   for (const link of await libraryLinks.all()) {
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute(
@@ -42,7 +43,15 @@ test("home page renders the animated grid pattern across the viewport", async ({
       "https://github.com/raulmoracode/raulmoracode-icons",
     );
     await expect(link).toHaveAttribute("target", "_blank");
+    const linkBox = await link.boundingBox();
+    expect(linkBox).not.toBeNull();
+    if (linkBox) {
+      cellCenters.add(
+        `${Math.round(linkBox.x + linkBox.width / 2)}-${Math.round(linkBox.y + linkBox.height / 2)}`,
+      );
+    }
   }
+  expect(cellCenters.size).toBe(4);
 
   const iconLayer = page.getByTestId("library-icon-layer");
   const layerBox = await iconLayer.boundingBox();
