@@ -167,7 +167,7 @@ test("shows a share button with the Share icon below the title", async ({
   if (titleBox && buttonBox) {
     const buttonCenterX = buttonBox.x + buttonBox.width / 2;
     expect(buttonCenterX).toBeGreaterThan(1280 / 2);
-    expect(Math.abs(buttonCenterX - (1280 / 2 + 8))).toBeLessThanOrEqual(1);
+    expect(Math.abs(buttonCenterX - (1280 / 2 + 80))).toBeLessThanOrEqual(1);
     expect(buttonBox.y).toBeGreaterThan(titleBox.y + titleBox.height / 2);
   }
 });
