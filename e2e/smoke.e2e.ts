@@ -149,6 +149,13 @@ test("shows a share button with the Share icon below the title", async ({
   await expect(button).toBeVisible();
   await expect(button.locator('[data-icon="share"]')).toBeVisible();
 
+  const [titleTransform, buttonTransform] = await Promise.all([
+    title.evaluate((element) => getComputedStyle(element).transform),
+    button.evaluate((element) => getComputedStyle(element).transform),
+  ]);
+  expect(titleTransform).not.toBe("none");
+  expect(buttonTransform).toBe(titleTransform);
+
   const [titleBox, buttonBox] = await Promise.all([
     title.boundingBox(),
     button.boundingBox(),
