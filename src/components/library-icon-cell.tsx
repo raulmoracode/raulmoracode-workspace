@@ -11,35 +11,42 @@ import {
   type LibraryIconCellPosition,
 } from "@/lib/library-icon-cell";
 
+type TooltipFace = "top" | "bottom";
+
 const LIBRARY_ICONS: Array<{
   name: string;
   IconComponent: ComponentType<IconProps>;
   href: string;
   tooltip: string;
+  tooltipFace: TooltipFace;
 }> = [
   {
     name: "create",
     IconComponent: Create,
     href: "https://github.com/raulmoracode/raulmoracode-create",
     tooltip: "This is my own CLI app for creating frontend templates",
+    tooltipFace: "top",
   },
   {
     name: "icon",
     IconComponent: Icon,
     href: "https://github.com/raulmoracode/raulmoracode-icons",
     tooltip: "This is my icon library",
+    tooltipFace: "top",
   },
   {
     name: "light",
     IconComponent: Light,
     href: "https://github.com/raulmoracode/raulmoracode-skills",
     tooltip: "This is my OpenCode v2 skill catalogue",
+    tooltipFace: "bottom",
   },
   {
     name: "plugin",
     IconComponent: Plugin,
     href: "https://github.com/raulmoracode/raulmoracode-plugins",
     tooltip: "This is my OpenCode v2 plugins",
+    tooltipFace: "bottom",
   },
 ];
 
@@ -48,6 +55,7 @@ type LibraryIconCellItemProps = LibraryIconCellPosition & {
   IconComponent: ComponentType<IconProps>;
   href: string;
   tooltip: string;
+  tooltipFace: TooltipFace;
 };
 
 function LibraryIconCellItem({
@@ -57,8 +65,10 @@ function LibraryIconCellItem({
   IconComponent,
   href,
   tooltip,
+  tooltipFace,
 }: LibraryIconCellItemProps) {
   const tooltipId = useId();
+  const isTop = tooltipFace === "top";
 
   return (
     <div
@@ -83,12 +93,17 @@ function LibraryIconCellItem({
       <span
         id={tooltipId}
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[15rem] -translate-x-1/2 -skew-y-12 rounded-md bg-[var(--clr-main)] px-2.5 py-1.5 text-center text-xs font-medium text-[var(--background)] shadow-md"
+        data-placement={tooltipFace}
+        className={`pointer-events-none absolute left-1/2 z-30 w-max max-w-[9rem] -translate-x-1/2 -skew-y-12 rounded-md bg-[var(--clr-main)] px-2.5 py-1.5 text-center text-xs font-medium text-[var(--background)] shadow-md ${
+          isTop ? "bottom-full mb-[6px]" : "top-full mt-[6px]"
+        }`}
       >
         {tooltip}
         <span
           aria-hidden="true"
-          className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-[var(--clr-main)]"
+          className={`absolute left-1/2 size-2 -translate-x-1/2 rotate-45 bg-[var(--clr-main)] ${
+            isTop ? "-bottom-1" : "-top-1"
+          }`}
         />
       </span>
     </div>
@@ -118,6 +133,7 @@ export function LibraryIconCell({ cells }: LibraryIconCellProps) {
             IconComponent={icon.IconComponent}
             href={icon.href}
             tooltip={icon.tooltip}
+            tooltipFace={icon.tooltipFace}
           />
         );
       })}

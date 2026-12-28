@@ -6,105 +6,75 @@ export type LibraryIconCellPosition = {
   row: number;
 };
 
-const SKEW_RADIANS = (12 * Math.PI) / 180;
-const TITLE_GAP = 14;
-const MAX_TITLE_GAP = 160;
+const SKEW_TANGENT = Math.tan((12 * Math.PI) / 180);
+const HALF_CELL = (LIBRARY_ICON_CELL_SIZE - 1) / 2;
+const VIEWPORT_MARGIN = 16;
+const TOOLTIP_HALF_WIDTH = 72;
+const TOOLTIP_MAX_HEIGHT = 60;
+const TOOLTIP_GAP = 6;
+const LAYER_TOP_RATIO = -0.3;
 
-/**
- * Picks four distinct grid cells scattered around the workspace title, one in
- * each visual quadrant, keeping every cell fully visible and outside the
- * skewed title block (plus a small gap). The grid layer geometry (`top: -30%`,
- * `height: 200%`, `skewY(12deg)`) and responsive title size (`text-6xl` below
- * 640px, `text-8xl` from 640px) are mirrored here.
- */
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
+
 export function getLibraryIconCells(
   viewportWidth: number,
   viewportHeight: number,
-  random: () => number = Math.random,
 ): Array<LibraryIconCellPosition> {
-  const size = LIBRARY_ICON_CELL_SIZE;
-  const half = (size - 1) / 2;
-  const maxColumn = Math.max(0, Math.ceil(viewportWidth / size) - 1);
-  const maxRow = Math.max(0, Math.ceil((2 * viewportHeight) / size) - 1);
-  const titleWidth = viewportWidth >= 640 ? 560 : 360;
-  const titleHeight = viewportWidth >= 640 ? 192 : 120;
   const centerX = viewportWidth / 2;
-  const centerY = viewportHeight / 2;
-  const titleLeft = centerX - titleWidth / 2;
-  const titleRight = centerX + titleWidth / 2;
-  const titleTop = centerY - titleHeight / 2;
-  const titleBottom = centerY + titleHeight / 2;
-  const layerTop = -0.3 * viewportHeight;
-  const skew = Math.tan(SKEW_RADIANS);
-  const quadrants: Array<Array<LibraryIconCellPosition>> = [[], [], [], []];
+  const layerTop = LAYER_TOP_RATIO * viewportHeight;
+  const minCenterX = VIEWPORT_MARGIN + TOOLTIP_HALF_WIDTH;
+  const maxCenterX = viewportWidth - minCenterX;
+  const minCenterY =
+    VIEWPORT_MARGIN + TOOLTIP_MAX_HEIGHT + TOOLTIP_GAP + HALF_CELL;
+  const maxCenterY = viewportHeight - minCenterY;
+  const minColumn = Math.ceil(
+    (minCenterX - HALF_CELL) / LIBRARY_ICON_CELL_SIZE,
+  );
+  const maxColumn = Math.floor(
+    (maxCenterX - HALF_CELL) / LIBRARY_ICON_CELL_SIZE,
+  );
 
-  for (let row = 0; row <= maxRow; row += 1) {
-    for (let column = 0; column <= maxColumn; column += 1) {
-      const cellCenterX = column * size + half;
-      const pageCenterY =
-        row * size + half + layerTop + skew * (cellCenterX - centerX);
-      if (
-        cellCenterX - half < 0 ||
-        cellCenterX + half > viewportWidth ||
-        pageCenterY - half < 0 ||
-        pageCenterY + half > viewportHeight
-      ) {
-        continue;
-      }
+  const leftX = clamp(
+    viewportWidth * 0.14,
+    minCenterX,
+    Math.max(minCenterX, Math.min(centerX, maxCenterX)),
+  );
+  const rightX = clamp(
+    viewportWidth * 0.86,
+    Math.min(centerX, maxCenterX),
+    Math.max(minCenterX, maxCenterX),
+  );
+  const topY = viewportHeight * 0.24;
+  const bottomY = viewportHeight * 0.76;
 
-      const unskewedY = pageCenterY - skew * (cellCenterX - centerX);
-      const cellLeft = cellCenterX - half;
-      const cellRight = cellCenterX + half;
-      const cellTop = unskewedY - half;
-      const cellBottom = unskewedY + half;
+  const targets = [
+    { x: leftX, y: topY },
+    { x: rightX, y: topY },
+    { x: leftX, y: bottomY },
+    { x: rightX, y: bottomY },
+  ];
 
-      const overlapsPaddedTitle =
-        cellRight > titleLeft - TITLE_GAP &&
-        cellLeft < titleRight + TITLE_GAP &&
-        cellBottom > titleTop - TITLE_GAP &&
-        cellTop < titleBottom + TITLE_GAP;
-      if (overlapsPaddedTitle) continue;
-
-      const gapX = Math.max(titleLeft - cellRight, 0, cellLeft - titleRight);
-      const gapY = Math.max(titleTop - cellBottom, 0, cellTop - titleBottom);
-      if (Math.max(gapX, gapY) > MAX_TITLE_GAP) continue;
-
-      const quadrant =
-        (unskewedY >= centerY ? 2 : 0) + (cellCenterX >= centerX ? 1 : 0);
-      quadrants[quadrant]?.push({ column, row });
-    }
-  }
-
-  const cells: Array<LibraryIconCellPosition> = [];
-  const used = new Set<string>();
-  const pick = (
-    pool: Array<LibraryIconCellPosition>,
-  ): LibraryIconCellPosition | undefined => {
-    const available = pool.filter(
-      (cell) => !used.has(`${cell.column}-${cell.row}`),
+  return targets.map(({ x, y }) => {
+    const column = clamp(
+      Math.round((x - HALF_CELL) / LIBRARY_ICON_CELL_SIZE),
+      Math.min(minColumn, maxColumn),
+      Math.max(minColumn, maxColumn),
     );
-    if (available.length === 0) return undefined;
-    const index = Math.min(
-      available.length - 1,
-      Math.floor(random() * available.length),
-    );
-    return available[index];
-  };
+    const cellCenterX = column * LIBRARY_ICON_CELL_SIZE + HALF_CELL;
+    const baseY = HALF_CELL + layerTop + SKEW_TANGENT * (cellCenterX - centerX);
+    const rowMin = Math.ceil((minCenterY - baseY) / LIBRARY_ICON_CELL_SIZE);
+    const rowMax = Math.floor((maxCenterY - baseY) / LIBRARY_ICON_CELL_SIZE);
+    const desiredRow = Math.round((y - baseY) / LIBRARY_ICON_CELL_SIZE);
 
-  for (const quadrant of quadrants) {
-    const cell = pick(quadrant);
-    if (!cell) continue;
-    used.add(`${cell.column}-${cell.row}`);
-    cells.push(cell);
-  }
-
-  const allCells = quadrants.flat();
-  while (cells.length < 4) {
-    const cell = pick(allCells);
-    if (!cell) break;
-    used.add(`${cell.column}-${cell.row}`);
-    cells.push(cell);
-  }
-
-  return cells;
+    return {
+      column,
+      row: clamp(
+        desiredRow,
+        Math.min(rowMin, rowMax),
+        Math.max(rowMin, rowMax),
+      ),
+    };
+  });
 }
