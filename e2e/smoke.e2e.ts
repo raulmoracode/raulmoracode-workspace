@@ -32,18 +32,47 @@ test("home page renders the animated grid pattern across the viewport", async ({
   expect(patternTransform).not.toBe("none");
   expect(titleTransform).toBe(patternTransform);
 
-  const libraryLinks = page.getByRole("link", {
-    name: "This is my icon library",
-  });
-  await expect(libraryLinks).toHaveCount(4);
+  const libraryCells = page.getByTestId("library-icon-cell");
+  await expect(libraryCells).toHaveCount(4);
+  const cellData = await libraryCells.evaluateAll((elements) =>
+    elements.map((cell) => ({
+      icon: cell.querySelector("[data-icon]")?.getAttribute("data-icon"),
+      href: cell.querySelector("a")?.getAttribute("href"),
+      target: cell.querySelector("a")?.getAttribute("target"),
+      tooltip: cell.querySelector('[role="tooltip"]')?.textContent,
+    })),
+  );
+  expect(cellData).toEqual([
+    {
+      icon: "create",
+      href: "https://github.com/raulmoracode/raulmoracode-create",
+      target: "_blank",
+      tooltip: "This is my own CLI app for creating frontend templates",
+    },
+    {
+      icon: "icon",
+      href: "https://github.com/raulmoracode/raulmoracode-icons",
+      target: "_blank",
+      tooltip: "This is my icon library",
+    },
+    {
+      icon: "light",
+      href: "https://github.com/raulmoracode/raulmoracode-skills",
+      target: "_blank",
+      tooltip: "This is my OpenCode v2 skill catalogue",
+    },
+    {
+      icon: "plugin",
+      href: "https://github.com/raulmoracode/raulmoracode-plugins",
+      target: "_blank",
+      tooltip: "This is my OpenCode v2 plugins",
+    },
+  ]);
+
+  const libraryLinks = libraryCells.getByRole("link");
   const cellCenters = new Set<string>();
   for (const link of await libraryLinks.all()) {
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute(
-      "href",
-      "https://github.com/raulmoracode/raulmoracode-icons",
-    );
-    await expect(link).toHaveAttribute("target", "_blank");
     const linkBox = await link.boundingBox();
     expect(linkBox).not.toBeNull();
     if (linkBox) {
@@ -53,15 +82,6 @@ test("home page renders the animated grid pattern across the viewport", async ({
     }
   }
   expect(cellCenters.size).toBe(4);
-  await expect(
-    page.locator('[data-testid="library-icon-cell"] [data-icon]'),
-  ).toHaveCount(4);
-  const iconNames = await page
-    .locator('[data-testid="library-icon-cell"] [data-icon]')
-    .evaluateAll((elements) =>
-      elements.map((element) => element.getAttribute("data-icon")),
-    );
-  expect(iconNames).toEqual(["create", "icon", "light", "plugin"]);
 
   const iconLayer = page.getByTestId("library-icon-layer");
   const layerBox = await iconLayer.boundingBox();
@@ -73,12 +93,15 @@ test("home page renders the animated grid pattern across the viewport", async ({
   }
   expect(layerBox).not.toBeNull();
 
-  const firstCell = page.getByTestId("library-icon-cell").first();
-  const tooltip = firstCell.getByRole("tooltip");
-  await expect(tooltip).toHaveCSS("opacity", "0");
-  await firstCell.getByRole("link").hover();
-  await expect(tooltip).toHaveCSS("opacity", "1");
-  await expect(tooltip).toHaveText("This is my icon library");
+  const tooltips = page.getByRole("tooltip");
+  await expect(tooltips).toHaveCount(4);
+  for (const tooltip of await tooltips.all()) {
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toHaveCSS("opacity", "1");
+  }
+  await expect(tooltips.first()).toHaveText(
+    "This is my own CLI app for creating frontend templates",
+  );
 
   await page.mouse.move(400, 300);
   await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();

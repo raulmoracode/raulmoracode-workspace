@@ -11,21 +11,43 @@ import {
   type LibraryIconCellPosition,
 } from "@/lib/library-icon-cell";
 
-const ICON_LIBRARY_URL = "https://github.com/raulmoracode/raulmoracode-icons";
-
 const LIBRARY_ICONS: Array<{
   name: string;
   IconComponent: ComponentType<IconProps>;
+  href: string;
+  tooltip: string;
 }> = [
-  { name: "create", IconComponent: Create },
-  { name: "icon", IconComponent: Icon },
-  { name: "light", IconComponent: Light },
-  { name: "plugin", IconComponent: Plugin },
+  {
+    name: "create",
+    IconComponent: Create,
+    href: "https://github.com/raulmoracode/raulmoracode-create",
+    tooltip: "This is my own CLI app for creating frontend templates",
+  },
+  {
+    name: "icon",
+    IconComponent: Icon,
+    href: "https://github.com/raulmoracode/raulmoracode-icons",
+    tooltip: "This is my icon library",
+  },
+  {
+    name: "light",
+    IconComponent: Light,
+    href: "https://github.com/raulmoracode/raulmoracode-skills",
+    tooltip: "This is my OpenCode v2 skill catalogue",
+  },
+  {
+    name: "plugin",
+    IconComponent: Plugin,
+    href: "https://github.com/raulmoracode/raulmoracode-plugins",
+    tooltip: "This is my OpenCode v2 plugins",
+  },
 ];
 
 type LibraryIconCellItemProps = LibraryIconCellPosition & {
   iconName: string;
   IconComponent: ComponentType<IconProps>;
+  href: string;
+  tooltip: string;
 };
 
 function LibraryIconCellItem({
@@ -33,13 +55,15 @@ function LibraryIconCellItem({
   row,
   iconName,
   IconComponent,
+  href,
+  tooltip,
 }: LibraryIconCellItemProps) {
   const tooltipId = useId();
 
   return (
     <div
       data-testid="library-icon-cell"
-      className="group pointer-events-auto absolute"
+      className="pointer-events-auto absolute"
       style={{
         left: column * LIBRARY_ICON_CELL_SIZE,
         top: row * LIBRARY_ICON_CELL_SIZE,
@@ -48,7 +72,7 @@ function LibraryIconCellItem({
       }}
     >
       <a
-        href={ICON_LIBRARY_URL}
+        href={href}
         target="_blank"
         rel="noreferrer"
         aria-labelledby={tooltipId}
@@ -59,12 +83,12 @@ function LibraryIconCellItem({
       <span
         id={tooltipId}
         role="tooltip"
-        className="pointer-events-none absolute right-0 bottom-full z-30 mb-2 w-max -skew-y-12 rounded-md bg-[var(--clr-main)] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-[var(--background)] opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-max max-w-[15rem] -translate-x-1/2 -skew-y-12 rounded-md bg-[var(--clr-main)] px-2.5 py-1.5 text-center text-xs font-medium text-[var(--background)] shadow-md"
       >
-        This is my icon library
+        {tooltip}
         <span
           aria-hidden="true"
-          className="absolute right-4 -bottom-1 size-2 rotate-45 bg-[var(--clr-main)]"
+          className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-[var(--clr-main)]"
         />
       </span>
     </div>
@@ -92,6 +116,8 @@ export function LibraryIconCell({ cells }: LibraryIconCellProps) {
             row={row}
             iconName={icon.name}
             IconComponent={icon.IconComponent}
+            href={icon.href}
+            tooltip={icon.tooltip}
           />
         );
       })}

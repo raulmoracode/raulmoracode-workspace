@@ -36,8 +36,31 @@ describe("getLibraryIconCells", () => {
   });
 });
 
+const EXPECTED_ICONS = [
+  {
+    icon: "create",
+    href: "https://github.com/raulmoracode/raulmoracode-create",
+    tooltip: "This is my own CLI app for creating frontend templates",
+  },
+  {
+    icon: "icon",
+    href: "https://github.com/raulmoracode/raulmoracode-icons",
+    tooltip: "This is my icon library",
+  },
+  {
+    icon: "light",
+    href: "https://github.com/raulmoracode/raulmoracode-skills",
+    tooltip: "This is my OpenCode v2 skill catalogue",
+  },
+  {
+    icon: "plugin",
+    href: "https://github.com/raulmoracode/raulmoracode-plugins",
+    tooltip: "This is my OpenCode v2 plugins",
+  },
+];
+
 describe("LibraryIconCell", () => {
-  it("links four repo icon cells to the icon library with tooltips", () => {
+  it("renders each icon with its own link and tooltip", () => {
     render(
       <LibraryIconCell
         cells={[
@@ -49,28 +72,19 @@ describe("LibraryIconCell", () => {
       />,
     );
 
-    const links = screen.getAllByRole("link", {
-      name: "This is my icon library",
-    });
-    expect(links).toHaveLength(4);
-    for (const link of links) {
-      expect(link.getAttribute("href")).toBe(
-        "https://github.com/raulmoracode/raulmoracode-icons",
-      );
+    for (const expected of EXPECTED_ICONS) {
+      const link = screen.getByRole("link", { name: expected.tooltip });
+      expect(link.getAttribute("href")).toBe(expected.href);
       expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.querySelector("[data-icon]")?.getAttribute("data-icon")).toBe(
+        expected.icon,
+      );
     }
 
     const tooltips = screen.getAllByRole("tooltip");
     expect(tooltips).toHaveLength(4);
-    for (const tooltip of tooltips) {
-      expect(tooltip.textContent).toBe("This is my icon library");
-    }
-
-    const iconNames = screen
-      .getAllByTestId("library-icon-cell")
-      .map((cell) =>
-        cell.querySelector("[data-icon]")?.getAttribute("data-icon"),
-      );
-    expect(iconNames).toEqual(["create", "icon", "light", "plugin"]);
+    expect(tooltips.map((tooltip) => tooltip.textContent)).toEqual(
+      EXPECTED_ICONS.map((expected) => expected.tooltip),
+    );
   });
 });
