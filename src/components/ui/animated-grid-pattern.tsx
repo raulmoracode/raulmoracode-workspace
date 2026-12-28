@@ -90,35 +90,30 @@ export function AnimatedGridPattern({
     if (focusColumn !== undefined && focusRow !== undefined) {
       const maxColumn = Math.max(0, Math.ceil(dimensions.width / width) - 1);
       const maxRow = Math.max(0, Math.ceil(dimensions.height / height) - 1);
-      const minColumn = Math.min(
-        Math.max(0, focusColumn - focusRadius),
-        maxColumn,
-      );
-      const lastColumn = Math.min(
-        maxColumn,
-        Math.max(0, focusColumn + focusRadius),
-      );
-      const minRow = Math.min(Math.max(0, focusRow - focusRadius), maxRow);
-      const lastRow = Math.min(maxRow, Math.max(0, focusRow + focusRadius));
-      const columnCount = lastColumn - minColumn + 1;
-      const rowCount = lastRow - minRow + 1;
-      const focusColumnOffset = focusColumn - minColumn;
-      const focusRowOffset = focusRow - minRow;
-      const focusInside =
-        focusColumnOffset >= 0 &&
-        focusColumnOffset < columnCount &&
-        focusRowOffset >= 0 &&
-        focusRowOffset < rowCount;
-      const candidateCount = columnCount * rowCount - (focusInside ? 1 : 0);
-      if (candidateCount <= 0) return [focusColumn, focusRow];
 
-      let index = Math.floor(Math.random() * candidateCount);
-      const focusIndex = focusRowOffset * columnCount + focusColumnOffset;
-      if (focusInside && index >= focusIndex) index += 1;
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const distance = focusRadius * Math.sqrt(Math.random());
+        const column = Math.min(
+          Math.max(Math.round(focusColumn + Math.cos(angle) * distance), 0),
+          maxColumn,
+        );
+        const row = Math.min(
+          Math.max(Math.round(focusRow + Math.sin(angle) * distance), 0),
+          maxRow,
+        );
+        if (column !== focusColumn || row !== focusRow) return [column, row];
+      }
 
+      const fallbackColumn =
+        focusColumn < maxColumn
+          ? focusColumn + 1
+          : Math.max(0, focusColumn - 1);
+      const fallbackRow =
+        focusRow < maxRow ? focusRow + 1 : Math.max(0, focusRow - 1);
       return [
-        minColumn + (index % columnCount),
-        minRow + Math.floor(index / columnCount),
+        Math.min(fallbackColumn, maxColumn),
+        Math.min(fallbackRow, maxRow),
       ];
     }
 

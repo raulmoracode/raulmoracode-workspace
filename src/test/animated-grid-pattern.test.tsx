@@ -118,7 +118,7 @@ describe("AnimatedGridPattern", () => {
     });
   });
 
-  it("clusters animated squares around the focus cell", async () => {
+  it("spreads animated squares within the focus cell radius", async () => {
     const { container } = render(
       <AnimatedGridPattern
         focusCell={{ column: 5, row: 5, radius: 1 }}

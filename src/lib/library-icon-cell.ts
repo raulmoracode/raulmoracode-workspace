@@ -1,5 +1,5 @@
 export const LIBRARY_ICON_CELL_SIZE = 40;
-export const LIBRARY_ICON_CELL_RADIUS = 4;
+export const LIBRARY_ICON_CELL_RADIUS = 8;
 
 export type LibraryIconCellPosition = {
   column: number;
