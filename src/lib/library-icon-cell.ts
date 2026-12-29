@@ -39,7 +39,7 @@ export function getWorkspaceTitleFontSize(
   );
 }
 
-export function getShareCell(
+export function getCopyLinkCell(
   viewportWidth: number,
   viewportHeight: number,
 ): LibraryIconCellPosition {

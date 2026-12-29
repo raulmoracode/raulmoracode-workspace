@@ -2,9 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LibraryIconCell } from "@/components/library-icon-cell";
 import {
+  getCopyLinkCell,
   getGridCellPagePosition,
   getLibraryIconCells,
-  getShareCell,
   getWorkspaceTitleFontSize,
   LIBRARY_ICON_CELL_SIZE,
   type LibraryIconCellPosition,
@@ -94,11 +94,11 @@ const CELLS: Array<LibraryIconCellPosition> = [
   { column: 20, row: 12 },
 ];
 
-describe("getShareCell", () => {
-  it("places the share button on the next grid cell right of the final e", () => {
+describe("getCopyLinkCell", () => {
+  it("places the copy-link button on the grid cell right of the final e", () => {
     const width = 1280;
     const height = 720;
-    const cell = getShareCell(width, height);
+    const cell = getCopyLinkCell(width, height);
     const position = getGridCellPagePosition(cell, width, height);
     const fontSize = getWorkspaceTitleFontSize(width, height);
     const eRight = width / 2 + fontSize * (2.06 + 0.26);
@@ -109,8 +109,8 @@ describe("getShareCell", () => {
   });
 
   it("returns the same share cell for the same viewport", () => {
-    expect(getShareCell(1024, 768)).toEqual(getShareCell(1024, 768));
-    expect(getShareCell(390, 844)).toEqual(getShareCell(390, 844));
+    expect(getCopyLinkCell(1024, 768)).toEqual(getCopyLinkCell(1024, 768));
+    expect(getCopyLinkCell(390, 844)).toEqual(getCopyLinkCell(390, 844));
   });
 });
 
