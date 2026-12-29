@@ -10,7 +10,7 @@ const SKEW_TANGENT = Math.tan((12 * Math.PI) / 180);
 const HALF_CELL = (LIBRARY_ICON_CELL_SIZE - 1) / 2;
 const VIEWPORT_MARGIN = 16;
 const TOOLTIP_HALF_WIDTH = 72;
-const TOOLTIP_MAX_HEIGHT = 60;
+const TOOLTIP_MAX_HEIGHT = 44;
 const TOOLTIP_GAP = 6;
 const LAYER_TOP_RATIO = -0.3;
 const TITLE_FONT_MIN = 32;
@@ -122,6 +122,10 @@ export function getLibraryIconCells(
     { x: rightX, y: topY },
     { x: leftX, y: bottomY },
     { x: rightX, y: bottomY },
+    {
+      x: centerX + (viewportWidth < 640 ? viewportWidth * 0.06 : 0),
+      y: viewportHeight * 0.12,
+    },
   ];
 
   return targets.map(({ x, y }) => {

@@ -18,14 +18,14 @@ const VIEWPORTS = [
 
 describe("getLibraryIconCells", () => {
   it.each(VIEWPORTS)(
-    "returns four distinct cells inside the viewport for %ix%i",
+    "returns five distinct cells inside the viewport for %ix%i",
     (width, height) => {
       const cells = getLibraryIconCells(width, height);
 
-      expect(cells).toHaveLength(4);
+      expect(cells).toHaveLength(5);
       expect(
         new Set(cells.map((cell) => `${cell.column}-${cell.row}`)).size,
-      ).toBe(4);
+      ).toBe(5);
 
       for (const cell of cells) {
         expect(Number.isInteger(cell.column)).toBe(true);
@@ -35,11 +35,14 @@ describe("getLibraryIconCells", () => {
         expect(cell.column * LIBRARY_ICON_CELL_SIZE).toBeLessThan(width);
       }
 
-      const [topLeft, topRight, bottomLeft, bottomRight] = cells;
+      const [topLeft, topRight, bottomLeft, bottomRight, topCenter] = cells;
       expect(topLeft?.column).toBeLessThan(topRight?.column ?? -1);
       expect(bottomLeft?.column).toBeLessThan(bottomRight?.column ?? -1);
       expect(topLeft?.row).toBeLessThan(bottomLeft?.row ?? -1);
       expect(topRight?.row).toBeLessThan(bottomRight?.row ?? -1);
+      expect(topCenter?.column).toBeGreaterThan(topLeft?.column ?? -1);
+      expect(topCenter?.column).toBeLessThan(topRight?.column ?? -1);
+      expect(topCenter?.row).toBeLessThan(bottomLeft?.row ?? -1);
     },
   );
 
@@ -85,6 +88,12 @@ const EXPECTED_ICONS = [
     tooltip: "My OpenCode v2 plugins",
     placement: "bottom",
   },
+  {
+    icon: "opencode",
+    href: "https://opencode.ai",
+    tooltip: "OpenCode is my favorite coding tool",
+    placement: "top",
+  },
 ] as const;
 
 const CELLS: Array<LibraryIconCellPosition> = [
@@ -92,6 +101,7 @@ const CELLS: Array<LibraryIconCellPosition> = [
   { column: 20, row: 2 },
   { column: 2, row: 12 },
   { column: 20, row: 12 },
+  { column: 10, row: 2 },
 ];
 
 describe("getShareCell", () => {
@@ -119,13 +129,13 @@ describe("LibraryIconCell", () => {
     cleanup();
   });
 
-  it("renders the four icons with their links, tooltips, and placements in order", () => {
+  it("renders the five icons with their links, tooltips, and placements in order", () => {
     render(<LibraryIconCell cells={CELLS} />);
 
     const links = screen.getAllByRole("link");
     const tooltips = screen.getAllByRole("tooltip");
-    expect(links).toHaveLength(4);
-    expect(tooltips).toHaveLength(4);
+    expect(links).toHaveLength(5);
+    expect(tooltips).toHaveLength(5);
     expect(links.map((link) => link.getAttribute("href"))).toEqual(
       EXPECTED_ICONS.map((expected) => expected.href),
     );

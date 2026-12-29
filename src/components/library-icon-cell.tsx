@@ -3,6 +3,7 @@ import {
   Icon,
   type IconProps,
   Light,
+  OpenCode,
   Plugin,
 } from "@raulmoracode/icons";
 import { type ComponentType, useId } from "react";
@@ -47,6 +48,13 @@ const LIBRARY_ICONS: Array<{
     href: "https://github.com/raulmoracode/raulmoracode-plugins",
     tooltip: "My OpenCode v2 plugins",
     tooltipFace: "bottom",
+  },
+  {
+    name: "opencode",
+    IconComponent: OpenCode,
+    href: "https://opencode.ai",
+    tooltip: "OpenCode is my favorite coding tool",
+    tooltipFace: "top",
   },
 ];
 

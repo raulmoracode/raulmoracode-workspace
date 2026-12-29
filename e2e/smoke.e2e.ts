@@ -34,7 +34,7 @@ test("home page renders the animated grid pattern across the viewport", async ({
   expect(titleTransform).toBe(patternTransform);
 
   const libraryCells = page.getByTestId("library-icon-cell");
-  await expect(libraryCells).toHaveCount(4);
+  await expect(libraryCells).toHaveCount(5);
   const cellData = await libraryCells.evaluateAll((elements) =>
     elements.map((cell) => {
       const link = cell.matches("a") ? cell : cell.querySelector("a");
@@ -66,6 +66,11 @@ test("home page renders the animated grid pattern across the viewport", async ({
       href: "https://github.com/raulmoracode/raulmoracode-plugins",
       target: "_blank",
     },
+    {
+      icon: "opencode",
+      href: "https://opencode.ai",
+      target: "_blank",
+    },
   ]);
 
   const tooltipTexts = await page
@@ -76,6 +81,7 @@ test("home page renders the animated grid pattern across the viewport", async ({
     "My React icon library",
     "My OpenCode v2 skills catalogue",
     "My OpenCode v2 plugins",
+    "OpenCode is my favorite coding tool",
   ]);
 
   const cellCenters = new Set<string>();
@@ -96,11 +102,11 @@ test("home page renders the animated grid pattern across the viewport", async ({
       );
     }
   }
-  expect(cellCenters.size).toBe(4);
+  expect(cellCenters.size).toBe(5);
 
   const titleBox = await title.boundingBox();
   const tooltips = page.getByRole("tooltip");
-  await expect(tooltips).toHaveCount(4);
+  await expect(tooltips).toHaveCount(5);
   for (const tooltip of await tooltips.all()) {
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toHaveCSS("opacity", "1");
@@ -249,7 +255,7 @@ test("keeps the title and tooltips inside a small viewport", async ({
   }
 
   const tooltips = await page.getByRole("tooltip").all();
-  expect(tooltips).toHaveLength(4);
+  expect(tooltips).toHaveLength(5);
   for (const tooltip of tooltips) {
     const box = await tooltip.boundingBox();
     expect(box).not.toBeNull();
@@ -266,7 +272,7 @@ test("keeps icon cell positions stable across a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   const cells = page.getByTestId("library-icon-cell");
-  await expect(cells).toHaveCount(4);
+  await expect(cells).toHaveCount(5);
   await expect(cells.first()).toBeVisible();
 
   const measureCells = async () => {
@@ -287,13 +293,13 @@ test("keeps icon cell positions stable across a reload", async ({ page }) => {
   };
 
   const beforeReload = await measureCells();
-  expect(beforeReload).toHaveLength(4);
+  expect(beforeReload).toHaveLength(5);
 
   await page.reload();
-  await expect(cells).toHaveCount(4);
+  await expect(cells).toHaveCount(5);
   await expect(cells.first()).toBeVisible();
   const afterReload = await measureCells();
-  expect(afterReload).toHaveLength(4);
+  expect(afterReload).toHaveLength(5);
 
   for (let index = 0; index < beforeReload.length; index += 1) {
     const before = beforeReload[index];
@@ -312,7 +318,7 @@ test("keeps icon cell positions stable across a reload", async ({ page }) => {
 test("locks the page to the viewport so it cannot scroll", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
-  await expect(page.getByTestId("library-icon-cell")).toHaveCount(4);
+  await expect(page.getByTestId("library-icon-cell")).toHaveCount(5);
 
   const metrics = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
