@@ -139,16 +139,16 @@ test("home page renders the animated grid pattern across the viewport", async ({
   await expect(pattern.locator("svg rect[opacity]").first()).toBeVisible();
 });
 
-test("shows a share button with the Share icon below the title", async ({
+test("shows a copy link button with the Link icon below the title", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
 
   const title = page.getByTestId("workspace-title");
-  const button = page.getByRole("button", { name: "Share this page" });
+  const button = page.getByRole("button", { name: "Copy page link" });
   await expect(button).toBeVisible();
-  await expect(button.locator('[data-icon="share"]')).toBeVisible();
+  await expect(button.locator('[data-icon="link"]')).toBeVisible();
   await expect(button).toHaveText("");
   await expect(button).not.toHaveCSS("border-radius", "0px");
 
@@ -175,9 +175,9 @@ test("shows a share button with the Share icon below the title", async ({
     const rect = element.getBoundingClientRect();
     return {
       dx:
-        matrix.a * 12 + matrix.c * 14 + matrix.e - (rect.left + rect.right) / 2,
+        matrix.a * 12 + matrix.c * 12 + matrix.e - (rect.left + rect.right) / 2,
       dy:
-        matrix.b * 12 + matrix.d * 14 + matrix.f - (rect.top + rect.bottom) / 2,
+        matrix.b * 12 + matrix.d * 12 + matrix.f - (rect.top + rect.bottom) / 2,
     };
   });
   expect(iconCentering).not.toBeNull();
@@ -203,7 +203,7 @@ test("shows a share button with the Share icon below the title", async ({
     range.setEnd(textNode, textNode.textContent.length);
     const eRect = range.getBoundingClientRect();
     const shareButton = document.querySelector(
-      'button[aria-label="Share this page"]',
+      'button[aria-label="Copy page link"]',
     );
     if (!shareButton) return null;
     const buttonRect = shareButton.getBoundingClientRect();
